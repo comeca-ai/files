@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa da arquitetura de IA</title>
+<meta name="claude:search" content="Mapa de uma arquitetura de IA em três lugares: o Mac (só tela), o servidor dedicado e a nuvem. Um desenho mostra onde cada peça roda e uma tabela diz o que precisa de máquina própria e o que custa. Diagrama de infraestrutura, visão geral de arquitetura.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Plano: página de referência, uma coluna. Desenho em três zonas (Mac, suas máquinas, nuvem); a zona do meio leva a cor de destaque porque é a única que pede máquina. Âmbar tracejado marca o que é novo. */
+:root{--bg:#f3f5f7;--panel:#ffffff;--ink:#16212b;--muted:#5a6875;--line:#b9c3cc;--own:#0f6b6b;--own-tint:#dff0ee;--new:#b2590a;--display:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#11181e;--panel:#1a242c;--ink:#e6edf2;--muted:#9aa8b4;--line:#44525e;--own:#5cc4bd;--own-tint:#143433;--new:#f0a04b}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#11181e;--panel:#1a242c;--ink:#e6edf2;--muted:#9aa8b4;--line:#44525e;--own:#5cc4bd;--own-tint:#143433;--new:#f0a04b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--display)}
+main{max-width:1080px;margin:0 auto;padding:32px 20px 56px;display:flex;flex-direction:column;gap:28px}
+h1,h2{margin:0;font-weight:600;text-wrap:balance}
+h1{font-size:28px;line-height:1.2}h2{font-size:18px}
+p{margin:0;max-width:65ch}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.lead{color:var(--muted)}
+.answer{background:var(--own-tint);border-left:4px solid var(--own);padding:14px 18px;max-width:none}
+.answer strong{font-weight:600}
+</style>
+<header style="display:flex;flex-direction:column;gap:10px">
+  <h1>Mapa da arquitetura de IA</h1>
+  <p class="lead">Onde cada peça roda e o que precisa de máquina sua. Proposta de 18/12/2026, ainda não aplicada.</p>
+</header>
+<p class="answer"><strong>Tudo o que é seu roda no dedicado de SP1 (40C/80T, 128 GB, 2 TB NVMe).</strong> O Mac é só tela: navegador e SSH, nada instalado, nada salvo. O que é pesado e não é seu roda na nuvem de alguém. O desenho não pede máquina nova.</p>
+
+<style>
+figure{margin:0;display:flex;flex-direction:column;gap:12px}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+svg{display:block;min-width:820px;width:100%;height:auto;font-family:var(--display)}
+.zone{fill:none;stroke:var(--line);stroke-width:1}
+.zone-own{fill:var(--own-tint);stroke:var(--own);stroke-width:1.5}
+.host{fill:none;stroke:var(--own);stroke-width:1;stroke-dasharray:2 3}
+.box{fill:var(--panel);stroke:var(--line);stroke-width:1}
+.box-new{fill:var(--panel);stroke:var(--new);stroke-width:1.5;stroke-dasharray:6 4}
+.zt{font-size:15px;font-weight:600;fill:var(--ink)}
+.zt-own{fill:var(--own)}
+.ht{font-size:12px;font-weight:500;fill:var(--own);font-family:var(--mono)}
+.bt{font-size:14px;font-weight:600;fill:var(--ink)}
+.bs{font-size:12px;fill:var(--muted)}
+.al{font-size:12px;fill:var(--muted);font-family:var(--mono)}
+.al-new{fill:var(--new)}
+.ar{stroke:var(--ink);stroke-width:1.2;fill:none}
+.ar-new{stroke:var(--new);stroke-width:1.5;stroke-dasharray:6 4;fill:none}
+.ah{fill:var(--ink)}.ah-new{fill:var(--new)}
+figcaption{color:var(--muted);font-size:14px;max-width:80ch}
+.key{display:inline-block;width:26px;border-top:2px dashed var(--new);vertical-align:middle;margin-right:6px}
+</style>
+<figure>
+  <div class="scroll">
+  <svg viewBox="0 0 1050 548" role="img" aria-label="Três zonas. No Mac ficam só o navegador e o SSH. No servidor dedicado ficam a VM ia-local, com ia-gateway, Whisper e Ollama, e o Pi com o runner da Forja. Na nuvem ficam Kaggle, NVIDIA NIM, Anthropic e Cloudflare.">
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+      <marker id="ahn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-new" d="M0 0L10 5L0 10z"/></marker>
+    </defs>
+
+    <text class="zt" x="120" y="44" text-anchor="middle">No seu Mac (só tela)</text>
+    <text class="zt zt-own" x="450" y="44" text-anchor="middle">No seu dedicado · 40C/80T · 128 GB · 2 TB</text>
+    <text class="zt" x="880" y="44" text-anchor="middle">Na nuvem, sem máquina sua</text>
+    <rect class="zone" x="20" y="60" width="200" height="468" rx="10"/>
+    <rect class="zone-own" x="260" y="60" width="380" height="468" rx="10"/>
+    <rect class="zone" x="730" y="60" width="300" height="468" rx="10"/>
+
+    <rect class="box-new" x="40" y="110" width="160" height="64" rx="6"/>
+    <text class="bt" x="120" y="137" text-anchor="middle">Navegador</text>
+    <text class="bs" x="120" y="156" text-anchor="middle">página de voz do servidor</text>
+    <rect class="box" x="40" y="330" width="160" height="64" rx="6"/>
+    <text class="bt" x="120" y="357" text-anchor="middle">Terminal</text>
+    <text class="bs" x="120" y="376" text-anchor="middle">SSH para o Pi</text>
+    <text class="bs" x="120" y="506" text-anchor="middle">Nada instalado, nada salvo</text>
+
+    <rect class="host" x="280" y="84" width="340" height="200" rx="8"/>
+    <text class="ht" x="294" y="104">VM ia-local · 16 vCPU · 32 GB · sem GPU</text>
+    <rect class="box" x="300" y="116" width="300" height="56" rx="6"/>
+    <text class="bt" x="450" y="140" text-anchor="middle">ia-gateway</text>
+    <text class="bs" x="450" y="158" text-anchor="middle">porta dos apps · chaves · aliases</text>
+    <rect class="box-new" x="300" y="200" width="140" height="64" rx="6"/>
+    <text class="bt" x="370" y="227" text-anchor="middle">Whisper</text>
+    <text class="bs" x="370" y="246" text-anchor="middle">voz vira texto</text>
+    <rect class="box" x="460" y="200" width="140" height="64" rx="6"/>
+    <text class="bt" x="530" y="227" text-anchor="middle">Ollama</text>
+    <text class="bs" x="530" y="246" text-anchor="middle">modelos locais</text>
+    <line class="ar-new" x1="370" y1="172" x2="370" y2="198" marker-end="url(#ahn)"/>
+    <line class="ar" x1="530" y1="172" x2="530" y2="198" marker-end="url(#ah)"/>
+
+    <rect class="host" x="280" y="320" width="340" height="188" rx="8"/>
+    <text class="ht" x="294" y="340">Linux no dedicado</text>
+    <rect class="box" x="300" y="352" width="300" height="56" rx="6"/>
+    <text class="bt" x="450" y="376" text-anchor="middle">Pi (jhonia)</text>
+    <text class="bs" x="450" y="394" text-anchor="middle">seu terminal · três faixas</text>
+    <rect class="box" x="300" y="432" width="300" height="56" rx="6"/>
+    <text class="bt" x="450" y="456" text-anchor="middle">Runner da Forja</text>
+    <text class="bs" x="450" y="474" text-anchor="middle">só despacha, com aprovação</text>
+    <line class="ar" x1="450" y1="408" x2="450" y2="430" marker-end="url(#ah)"/>
+    <line class="ar-new" x1="450" y1="320" x2="450" y2="286" marker-end="url(#ahn)"/>
+    <text class="al al-new" x="460" y="307">/local</text>
+
+    <rect class="box" x="750" y="90" width="260" height="56" rx="6"/>
+    <text class="bt" x="880" y="114" text-anchor="middle">Kaggle</text>
+    <text class="bs" x="880" y="132" text-anchor="middle">treino em GPU grátis</text>
+    <rect class="box" x="750" y="166" width="260" height="56" rx="6"/>
+    <text class="bt" x="880" y="190" text-anchor="middle">NVIDIA NIM</text>
+    <text class="bs" x="880" y="208" text-anchor="middle">modelos grandes em GPU</text>
+    <rect class="box" x="750" y="242" width="260" height="100" rx="6"/>
+    <text class="bt" x="880" y="274" text-anchor="middle">Anthropic</text>
+    <text class="bs" x="880" y="296" text-anchor="middle">Claude API · Managed Agents</text>
+    <text class="bs" x="880" y="316" text-anchor="middle">pago com seus créditos</text>
+    <rect class="box" x="750" y="400" width="260" height="72" rx="6"/>
+    <text class="bt" x="880" y="426" text-anchor="middle">Cloudflare</text>
+    <text class="bs" x="880" y="446" text-anchor="middle">Worker Jhon IA · Workers AI</text>
+    <text class="bs" x="880" y="462" text-anchor="middle">franquia grátis</text>
+
+    <line class="ar-new" x1="200" y1="142" x2="278" y2="142" marker-end="url(#ahn)"/>
+    <text class="al al-new" x="240" y="134" text-anchor="middle">áudio</text>
+    <line class="ar" x1="200" y1="362" x2="278" y2="362" marker-end="url(#ah)"/>
+    <text class="al" x="240" y="354" text-anchor="middle">SSH</text>
+
+    <line class="ar" x1="620" y1="118" x2="748" y2="118" marker-end="url(#ah)"/>
+    <text class="al" x="685" y="110" text-anchor="middle">treino</text>
+    <line class="ar" x1="620" y1="194" x2="748" y2="194" marker-end="url(#ah)"/>
+    <text class="al" x="685" y="186" text-anchor="middle">reforço</text>
+    <line class="ar-new" x1="620" y1="266" x2="748" y2="266" marker-end="url(#ahn)"/>
+    <text class="al al-new" x="685" y="258" text-anchor="middle">alias claude</text>
+    <line class="ar" x1="620" y1="332" x2="748" y2="332" marker-end="url(#ah)"/>
+    <text class="al" x="685" y="324" text-anchor="middle">/forja</text>
+    <line class="ar" x1="620" y1="436" x2="748" y2="436" marker-end="url(#ah)"/>
+    <text class="al" x="685" y="428" text-anchor="middle">sem prefixo</text>
+  </svg>
+  </div>
+  <figcaption><span class="key"></span>Tracejado em laranja: o que ainda precisa ser feito. São quatro coisas: a página de voz (servida pelo dedicado, abre no navegador), o Whisper na VM, o prefixo <code>/local</code> no Pi e o alias <code>claude</code> no ia-gateway. O resto já existe.</figcaption>
+</figure>
+
+<style>
+.tw{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:680px;font-size:15px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;font-weight:500;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+.grp td{background:var(--bg);font-weight:600;font-size:13px}
+.grp.own td{background:var(--own-tint);color:var(--own)}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:13px;font-weight:500;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill.yes{border-color:var(--own);color:var(--own);background:var(--own-tint)}
+.novo{color:var(--new);font-size:12px;font-weight:600;margin-left:6px}
+code{font-family:var(--mono);font-size:.92em}
+</style>
+<section style="display:flex;flex-direction:column;gap:12px">
+  <h2>O que precisa de máquina</h2>
+  <div class="tw">
+  <table>
+    <thead><tr><th>Peça</th><th>Máquina sua?</th><th>Quanto pesa</th><th>Custo</th></tr></thead>
+    <tbody>
+      <tr class="grp"><td colspan="4">No seu Mac</td></tr>
+      <tr><td>Página de voz no navegador<span class="novo">novo</span></td><td><span class="pill">Não</span></td><td>Zero. A página vem do dedicado</td><td>Grátis</td></tr>
+      <tr><td>Terminal</td><td><span class="pill">Não</span></td><td>Zero. Já vem no Mac, só abre SSH</td><td>Grátis</td></tr>
+      <tr class="grp own"><td colspan="4">No seu dedicado (SP1 · 40C/80T · 128 GB · 2 TB NVMe)</td></tr>
+      <tr><td>ia-gateway</td><td><span class="pill yes">Sim, a VM</span></td><td>Leve</td><td>Grátis</td></tr>
+      <tr><td>Whisper<span class="novo">novo</span></td><td><span class="pill yes">Sim, a VM</span></td><td>Médio. Roda em CPU, com threads limitadas</td><td>Grátis</td></tr>
+      <tr><td>Ollama</td><td><span class="pill yes">Sim, a VM</span></td><td>É o que mais pesa. Sem GPU, mas com 128 GB dá para aumentar a VM</td><td>Grátis</td></tr>
+      <tr><td>Pi (jhonia)</td><td><span class="pill yes">Sim, o dedicado</span></td><td>Leve</td><td>Grátis</td></tr>
+      <tr><td>Runner da Forja</td><td><span class="pill yes">Sim, o dedicado</span></td><td>Leve. O trabalho roda na Anthropic</td><td>Grátis</td></tr>
+      <tr class="grp"><td colspan="4">Na nuvem</td></tr>
+      <tr><td>Worker Jhon IA e Workers AI</td><td><span class="pill">Não</span></td><td>Roda na Cloudflare</td><td>Franquia grátis</td></tr>
+      <tr><td>Forja (Managed Agents)</td><td><span class="pill">Não</span></td><td>Roda na Anthropic</td><td>Seus créditos</td></tr>
+      <tr><td>Claude API, alias <code>claude</code><span class="novo">novo</span></td><td><span class="pill">Não</span></td><td>Roda na Anthropic</td><td>Seus créditos</td></tr>
+      <tr><td>NVIDIA NIM</td><td><span class="pill">Não</span></td><td>GPU da NVIDIA</td><td>Conforme sua conta</td></tr>
+      <tr><td>Treino no Kaggle</td><td><span class="pill">Não</span></td><td>GPU do Kaggle, 30 h por semana</td><td>Grátis</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<style>
+.rules{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;max-width:75ch}
+</style>
+<section style="display:flex;flex-direction:column;gap:12px">
+  <h2>Três regras que seguram o desenho</h2>
+  <ol class="rules">
+    <li><strong>Dado sensível não sai da VM.</strong> Reembolso, notas e comprovantes ficam no Ollama. O <code>/local</code> fala direto com a VM, sem passar pela Cloudflare.</li>
+    <li><strong>Pago tem teto, não susto.</strong> Um limite mensal no Console da Anthropic e uma chave por uso. Se o crédito acabar, o ia-gateway cai para o modelo local.</li>
+    <li><strong>GPU própria só se o local virar gargalo.</strong> Hoje a NIM e o Claude cobrem o que a CPU não dá conta.</li>
+  </ol>
+</section>
+
+</main>
+</body>
+</html>
