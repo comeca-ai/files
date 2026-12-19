@@ -1,0 +1,61 @@
+Estrutura atual da sua camada de IA
+text
+  CLIENTES / SISTEMAS DO GRUPO
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │ • n8n (Reembolsa · Despesa V4)     • projetos.grupojhon.com.br      │
+  │ • comeca / outros apps internos                                     │
+  └──────────────────────────┬───────────────────────────┬──────────────┘
+                             │ HTTPS público             │ Rede interna (vmbr1)
+                             │ https://ia.comeca.ai      │ http://10.10.10.54:8080
+                             ▼                           │
+                 ┌───────────────────────┐               │
+                 │  VM proxy (nginx)     │               │
+                 │  10.10.10.50          │               │
+                 └───────────┬───────────┘               │
+                             │                           │
+                             ▼                           ▼
+  =========================================================================
+  VM ia-local (vm144 · 10.10.10.54 · Xeon 16 vCPU · 32 GB RAM · sem GPU)
+  =========================================================================
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │  ia-gateway (FastAPI · porta 8080 · /opt/ia-gateway/)               │
+  │  • Painel Web + SQLite (API Keys por sistema + Aliases + Fila)      │
+  │  • Chaves ativas: reembolsa (high), comeca, projetos-grupojhon      │
+  │                                                                     │
+  │  Endpoints:                                                         │
+  │   ├─ POST /v1/ocr               → PDF digital? PyMuPDF (0,1s)       │
+  │   │                             → Imagem/Scan? Ollama Visão         │
+  │   └─ POST /v1/chat/completions  → Roteia por alias:                 │
+  └───────────────┬─────────────────────────────────────┬───────────────┘
+                  │                                     │
+                  │ Modelos locais (fila 1 por vez)     │ Prefixo nim: / nvidia/
+                  ▼                                     │ (sem travar a fila local)
+  ┌───────────────────────────────────┐                 ▼
+  │  Ollama (127.0.0.1:11434 · CPU)   │   ┌─────────────────────────────────┐
+  │  100% privado · custo zero        │   │  NVIDIA NIM (GPU na nuvem)      │
+  │  • geral / ocr / visao:           │   │  integrate.api.nvidia.com       │
+  │      gemma4:26b-a4b               │   │  • raciocinio / qwen4:          │
+  │  • rapido / audio: gemma4:e4b     │   │      qwen/qwen4-35b-a3b (25-50s)│
+  │  • raciocinio-local: gpt-oss:20b  │   │  • nemotron: nemotron-3-nano    │
+  │  • codigo: qwen3-coder:30b        │   │  • kimi: kimi-k3.1-pro          │
+  │  • codigo-rapido: qwen2.5:7b      │   └─────────────────────────────────┘
+  │  • autocomplete: qwen2.5:1.5b     │
+  └───────────────▲───────────────────┘
+                  │ (próximo passo: baixar .gguf treinado)
+                  │
+  =========================================================================
+  FÁBRICA DE TREINO (GPU grátis · 30h/semana via CLI na ia-local)
+  =========================================================================
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │  Kaggle (conta privada: jhonata · /home/ubuntu/kaggle-jobs/)        │
+  │  • Dataset 1 (pronto na VM): 56 blocos de 12 políticas de reembolso │
+  │  • Dataset 2 (no Kaggle, privado): 99 comprovantes reais (despesas) │
+  │  • Job ativo: train-ocr-despesas-v1 (Qwen2.5-VL-7B QLoRA · RUNNING) │
+  └─────────────────────────────────────────────────────────────────────┘
+Resumo dos papéis de cada peça
+ia-gateway (ia-local:8080): ponto único de entrada para todos os seus apps — controla chaves, fila e roteamento. Você troca de modelo por trás de um alias sem mexer no código dos sistemas.
+Ollama local (CPU): custo zero e 100% privado (ótimo para PyMuPDF instantâneo, geral e futuros modelos próprios .gguf).
+NVIDIA NIM (GPU nuvem): velocidade em segundos (qwen4 no alias raciocinio) para extração pesada de propostas/contratos.
+Kaggle (30h/semana GPU grátis): onde treinamos os modelos especialistas (ocr-despesas, ocr-politicas) para depois rodar local no Ollama.
+
+Quer que eu acompanhe o status do train-ocr-despesas-v1 no Kaggle ou já suba também o treino das políticas (56 exemplos)?
